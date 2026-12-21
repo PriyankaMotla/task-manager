@@ -8,6 +8,18 @@ const getValidId = (id) => {
         : null;
 };
 
+const isValidTask = (data) => {
+    return (
+        data !== null &&
+        typeof data === "object" &&
+        typeof data.title === "string" &&
+        data.title.trim() !== "" &&
+        typeof data.description === "string" &&
+        data.description.trim() !== "" &&
+        typeof data.completed === "boolean"
+    );
+};
+
 const getAllTasks = (req, res) => {
     const tasks = Tasks.getAllTasks();
     res.status(200).send(tasks);
@@ -17,7 +29,7 @@ const getTaskById = (req, res) => {
     const taskID = getValidId(req.params.id);
 
     if(!taskID)
-        return res.status(400).send({ message: "Invalid task ID" })
+        return res.status(404).send({ message: "Invalid task ID" })
 
     const task = Tasks.getTaskById(taskID);
 
@@ -28,19 +40,15 @@ const getTaskById = (req, res) => {
 }
 
 const createTask = (req, res) => {
-    const { title, description, completed } = req.body;
+    const data = req.body || {};
 
-    if(typeof title !== "string" && !title.trim()) {
-        return res.status(400).send({ message: "Title is required and must be a non-empty string" })
+    if (!isValidTask(data)) {
+        return res.status(400).send({
+            message: "Title, description and completed are required and must be valid"
+        });
     }
 
-    if (description !== undefined && typeof description !== "string")
-        return res.status(400).send({ message: "Description must be a string" });
-
-    if (completed !== undefined && typeof completed !== "boolean")
-        return res.status(400).send({ message: "Completed must be a boolean" });
-
-    const newTask = Tasks.createTask({ title, description, completed });
+    const newTask = Tasks.createTask(data);
     res.status(201).send({
         message: "Task created successfully",
         data: newTask
@@ -48,26 +56,31 @@ const createTask = (req, res) => {
 }
 
 const updateTask = (req, res) => {
-    const taskID = getValidId(req.params.id);
-    const { title, description, completed } = req.body;
+    const id = getValidId(req.params.id);
 
-    if(!taskID)
-        return res.status(400).send({ message: "Invalid task ID" })
-
-    if(typeof title !== "string" && !title.trim()) {
-        return res.status(400).send({ message: "Title is required and must be a non-empty string" })
+    if (!id) {
+        return res.status(400).send({
+            message: "Invalid task ID"
+        });
     }
 
-    if (description !== undefined && typeof description !== "string")
-        return res.status(400).send({ message: "Description must be a string" });
+    const existingTask = Tasks.getTaskById(id);
 
-    if (completed !== undefined && typeof completed !== "boolean")
-        return res.status(400).send({ message: "Completed must be a boolean" });
+    if (!existingTask) {
+        return res.status(404).send({
+            message: "Task not found"
+        });
+    }
 
-    const updatedTask = Tasks.updateTask(taskID, { title, description, completed });
+    const data = req.body || {};
 
-    if (!updatedTask)
-        return res.status(404).send({ message: "Task not found" });
+    if (!isValidTask(data)) {
+        return res.status(400).send({
+            message: "Title, description and completed are required and must be valid"
+        });
+    }
+
+    const updatedTask = Tasks.updateTask(id, data);
 
     res.status(200).send({
         message: "Task updated successfully",
@@ -76,15 +89,21 @@ const updateTask = (req, res) => {
 }
 
 const deleteTask = (req, res) => {
-    const taskID = getValidId(req.params.id);
+    const id = getValidId(req.params.id);
 
-    if(!taskID)
-        return res.status(400).send({ message: "Invalid task ID" })
+    if (!id) {
+        return res.status(400).send({
+            message: "Invalid task ID"
+        });
+    }
 
-    const deletedTask = Tasks.deleteTask(taskID);
+    const deletedTask = Tasks.deleteTask(id);
 
-    if (!deletedTask)
-        return res.status(404).send({ message: "Task not found" });
+    if (!deletedTask) {
+        return res.status(404).send({
+            message: "Task not found"
+        });
+    }
 
     res.status(200).send({
         message: "Task deleted successfully",

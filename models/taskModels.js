@@ -48,10 +48,13 @@ const createTask = (data) => {
     const tasks = readTasks();
 
     const newTask = {
-        id: tasks.reduce((max, task) => { Math.max(max, task.id) }, 0)  + 1,
+        id: tasks.reduce(
+            (max, task) => Math.max(max, Number.isInteger(task.id) ? task.id : 0),
+            0
+        ) + 1,
         title: data.title.trim(),
         description: data.description?.trim() || "",
-        completed: data.completed || false,
+        completed: data.completed ?? false,
     };
 
     tasks.push(newTask);

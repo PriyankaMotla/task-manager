@@ -6,7 +6,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 const taskRoutes = require("./routes/taskRoutes");
-app.use("/api/tasks", taskRoutes);
+app.use("/tasks", taskRoutes);
 
 // Handle unknown routes
 app.use((req, res) => {
@@ -19,7 +19,5 @@ app.listen(port, (err) => {
     }
     console.log(`Server is listening on ${port}`);
 });
-
-
 
 module.exports = app;
