@@ -28,4 +28,3 @@ A simple RESTful API for managing tasks using Node.js, Express.js, and in-memory
 - Invalid task IDs, Invalid JSON return HTTP 400.
 - Missing tasks return HTTP 404.
 - Unexpected server errors return HTTP 500.
-- 
